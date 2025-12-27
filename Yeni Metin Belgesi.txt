@@ -1,0 +1,38 @@
+SELECT    *
+FROM alinan_sut
+WHERE(sut_lt< 
+                           (SELECT AVG(sut_lt)
+                             FROM alinan_sut AS alinan_sut))
+---------------------------------------------------------------------------------------------------------------
+SELECT    *
+FROM alinan_sut
+WHERE(musteri_kodu=220)
+------------------------------------------------------------------------------------------------------------------
+SELECT    musteri_kodu,SUM(sut_lt)
+FROM alinan_sut
+group by musteri_kodu
+----------------------------------------------------------------------------------------------------------------
+SELECT alinan_sut.musteri_kodu,sut_tutar,urun_tutar
+FROM alinan_sut
+INNER JOIN  verilen_urun ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodu ;
+----------------------------------------------------------------------------------------------------------------
+SELECT alinan_sut.musteri_kodu,SUM(alinan_sut.sut_tutar)/COUNT(verilen_urun.urun_tutar)
+FROM alinan_sut
+INNER JOIN  verilen_urun ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodu 
+group by alinan_sut.musteri_kodu
+ORDER BY alinan_sut.musteri_kodu desc
+---------------------------------------------------------------------------------------------------------------
+create procedure AylikLitreSayisiGetir
+(
+@tarih1 date,
+@tarih2 date
+)
+as
+begin
+select SUM(sut_lt) 
+from alinan_sut
+where tarih between @tarih1 and @tarih2
+end;
+
+exec AylikLitreSayisiGetir '2014-02-13','2014-03-02'
+-----------------------------------------------------------------------------------------------------------
